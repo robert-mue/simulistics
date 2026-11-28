@@ -1,5 +1,7 @@
 # 01 — Survey of the old site, and the technology for the new one
 
+*File: notes/01-architecture.md*
+
 *Status: **proposal**, for discussion with Jasper. Drafted 2026-11-26.*
 
 This is the first of a series of notes, one per stage of the website rebuild:

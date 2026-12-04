@@ -2,7 +2,8 @@
 
 *File: notes/01-architecture.md*
 
-*Status: **proposal**, for discussion with Jasper. Drafted 2026-11-26.*
+*Status: **proposal**, for discussion with Jasper. Drafted 2026-11-26;
+section on Jasper's criteria added 2026-12-04.*
 
 This is the first of a series of notes, one per stage of the website rebuild:
 architecture (this note), then structure, then content. Each settled point goes
@@ -166,11 +167,77 @@ wanted the website frozen against app changes.
   pages for the most-linked old addresses (`/help/…`, `/tutorials/…`,
   `/examples/…`).
 
+## Testing the proposal against Jasper's criteria
+
+Jasper's first reply came from the experience of keeping the Drupal site
+running. Each major Drupal version means porting the site by hand, and the
+port gets harder each time. The site is now stuck on Drupal 7, which needs an
+old PHP and old operating system, and occasional patches to Drupal itself to
+keep it working. Day-to-day upkeep needs PHP and MySQL knowledge. Old software
+is a security risk, and it also shuts us off from what newer systems offer.
+
+So his test for any choice of tools is:
+
+- **stability:** it keeps working without constant attention;
+- **upgradeability:** moving to a new version is routine, not a port;
+- **interchangeability:** we can switch to another tool without starting
+  again;
+- **future-awareness:** it is likely to still make sense in ten years.
+
+### How the proposal measures up
+
+| Criterion | A static site, in general | Astro, in particular |
+|---|---|---|
+| Stability | **Strong.** There is no PHP, database or operating system to keep patched. What is published is plain HTML, which cannot go out of date in a way that is a security risk. | — |
+| Upgradeability | **Strong.** Nothing runs on a server, so falling behind is harmless: the build tools can stay at known-good versions indefinitely. | **The weak spot.** Astro brings in several hundred npm packages and has had several breaking major versions since 2022: Drupal's problem in miniature. |
+| Interchangeability | **Strong**, as long as pages are plain Markdown with a few fields at the top. Hugo, MkDocs, Jekyll and Astro all read that. | Astro-specific syntax in the pages themselves (MDX components, Starlight extras) would tie the content to Astro. |
+| Future-awareness | Markdown files in git are about as durable as content gets. | Healthy and widely used now, but a fast-moving JavaScript project. |
+
+In short, the criteria support a static site strongly. On the generator, they
+point to whichever one we could most easily walk away from.
+
+### Ground rules, so we never get stuck again
+
+Whatever generator we choose:
+
+1. **Pages are plain Markdown** with simple fields at the top (title, date,
+   tags). Generator-specific syntax lives only in a few layout files, never in
+   the pages themselves.
+2. **Live widgets stay plain HTML** (`<div data-simile=…>` plus one script),
+   which every generator passes through unchanged.
+3. **Versions are pinned.** The exact versions of the generator and its
+   packages are recorded in the repository, so the site builds the same way
+   next year as today. Upgrading is a choice we make when it suits us, never
+   something forced on us.
+4. **The way out is tested.** Early on, we check that the content also builds
+   with a second generator, to prove we could switch.
+
+With these rules, the generator holds no content, only layout. Replacing it
+would mean rewriting a handful of templates, not porting the site.
+
+### Astro or Hugo?
+
+- **Astro** (the proposal): best suited to a site that combines a front page,
+  documentation and interactive model pages. Starlight gives us navigation and
+  search for the reference and tutorials with little work. The cost is the
+  npm dependency tree and its upgrade churn, which rules 1–3 contain.
+- **Hugo:** a single program with no npm packages, and a long record of
+  keeping old sites building. That fits Jasper's criteria more closely. The
+  cost is clumsier templating, and we would have to build more of the
+  documentation side ourselves.
+- **MkDocs Material** is no longer a good choice. Its authors have announced a
+  successor, and MkDocs itself is little maintained.
+
+**Recommendation:** Astro with the ground rules above, and Hugo as the tested
+fallback (rule 4). If Jasper would rather keep dependencies to a minimum from
+the start, Hugo is a sound choice too.
+
 ## Questions for Jasper
 
 1. Is a static site on GitHub Pages acceptable, with nothing on a server?
-2. Is Astro (with Starlight) the right generator, or is there a reason to
-   prefer something else?
+   *(Your reply suggests yes.)*
+2. Astro with the ground rules, or Hugo from the start? (See "Astro or Hugo?"
+   above.)
 3. Is it acceptable to drop forums and accounts in favour of GitHub
    Discussions and Issues?
 4. Should the site always use the current Simile release, or pin a version?
